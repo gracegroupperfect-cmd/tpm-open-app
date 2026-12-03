@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TPM Matrimony - Payment</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body style="font-family:sans-serif;text-align:center;padding:40px 20px;color:#0f172a">
+  <h2>TPM Matrimony</h2>
+  <p id="plan" style="color:#475569"></p>
+  <p id="msg">Opening secure payment...</p>
+  <p><button id="pay" style="padding:14px 28px;background:#1d6fd1;color:#fff;border:0;border-radius:10px;font-size:16px">Pay now</button></p>
+  <p style="color:#64748b;font-size:14px">After paying, go back to the TPM Matrimony app. It updates automatically.</p>
+  <script>
+    var p = new URLSearchParams(location.search);
+    var key = p.get("key"), order = p.get("order"), amount = Number(p.get("amount") || 0);
+    var msg = document.getElementById("msg"), btn = document.getElementById("pay");
+    if (amount) {
+      document.getElementById("plan").textContent =
+        (p.get("plan") || "Plan") + " - Rs " + (amount / 100);
+    }
+
+    function open() {
+      if (!key || !order || !window.Razorpay) {
+        msg.textContent = "Payment could not start. Go back to the app and try again.";
+        return;
+      }
+      var rzp = new Razorpay({
+        key: key,
+        order_id: order,
+        amount: amount,
+        currency: "INR",
+        name: "TPM Matrimony",
+        description: p.get("plan") || "Subscription",
+        handler: function () {
+          msg.innerHTML = "<b style='color:#16a34a'>Payment successful.</b> Please go back to the app.";
+          btn.style.display = "none";
+        },
+        modal: {
+          ondismiss: function () {
+            msg.textContent = "Payment not completed. Tap Pay now to try again, or go back to the app.";
+          }
+        },
+        theme: { color: "#1d6fd1" }
+      });
+      rzp.on("payment.failed", function () {
+        msg.textContent = "Payment failed. Tap Pay now to try again. No amount is charged for a failed payment.";
+      });
+      rzp.open();
+    }
+
+    btn.onclick = open;
+    window.onload = open;
+  </script>
+</body>
+</html>

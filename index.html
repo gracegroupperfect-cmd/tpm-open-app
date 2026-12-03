@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TPM Matrimony</title>
+</head>
+<body style="font-family:sans-serif;text-align:center;padding:48px 20px">
+  <h2>TPM Matrimony</h2>
+  <p>Opening the app...</p>
+  <p><a id="open" href="tpmmatrimony://login"
+        style="display:inline-block;padding:14px 24px;background:#1d6fd1;color:#fff;border-radius:10px;text-decoration:none">Open the app</a></p>
+  <p style="color:#666">If the app doesn't open, open it manually and log in.</p>
+  <script>
+    // ?to=login (default) — only letters and "-" are allowed, same as the server's /open-app
+    var to = (new URLSearchParams(location.search).get("to") || "login").replace(/[^a-z-]/gi, "") || "login";
+    var deep = "tpmmatrimony://" + to;
+    document.getElementById("open").href = deep;
+    setTimeout(function () { window.location.href = deep; }, 300);
+  </script>
+</body>
+</html>
